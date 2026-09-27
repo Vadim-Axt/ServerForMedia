@@ -1,0 +1,34 @@
+# ===== Общее =====
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.env.*
+!.env.example
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== Front (Vue) =====
+client/node_modules/
+client/dist/
+client/.vite/
+client/coverage/
+client/*.local
+client/.env.local
+client/.env.*.local
+
+# ===== Back (Express) =====
+Back/node_modules/
+Back/logs/
+Back/*.log
+Back/pids/
+Back/*.pid
+Back/.env
+Back/coverage/
+Back/dist/
+Back/build/
