@@ -12,6 +12,8 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+*/node_modules
+
 
 # ===== Front (Vue) =====
 client/node_modules/

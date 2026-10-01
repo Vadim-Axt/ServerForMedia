@@ -7,10 +7,10 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Указываем ваши папки с видео
+// Сканируемые директории
 const VIDEO_DIRS = [
-  'D:\\Tg Media\\ChatExport_2026-08-22\\video_files',
-  'D:\\Tg Media 2\\video_files'
+  '/home/vadim/video-for-test-server',
+  '/home/vadim/Видео'
 ];
 
 const SUPPORTED_EXTENSIONS = new Set(['.mp4', '.webm', '.mkv', '.mov', '.avi']);
@@ -19,7 +19,7 @@ app.use(cors());
 app.use(express.json());
 
 /**
- * Быстрое асинхронное сканирование папки без тяжелой генерации превью
+ * Рекурсивное асинхронное сканирование папки
  */
 async function scanDirectory(dir, baseDir = dir) {
   let results = [];
@@ -38,7 +38,7 @@ async function scanDirectory(dir, baseDir = dir) {
           const stats = await fs.promises.stat(fullPath);
           const relativePath = path.relative(baseDir, fullPath);
           
-          // Безопасный ID с метаданными
+          // Кодируем пути в безопасный Base64URL ID
           const filePayload = JSON.stringify({ baseDir, relativePath });
           const id = Buffer.from(filePayload).toString('base64url');
 
@@ -49,7 +49,6 @@ async function scanDirectory(dir, baseDir = dir) {
             baseDirName: path.basename(baseDir),
             size: stats.size,
             ext,
-            thumbnailUrl: null, // Превью полностью отключено
             createdAt: stats.birthtime,
             updatedAt: stats.mtime
           });
@@ -63,7 +62,7 @@ async function scanDirectory(dir, baseDir = dir) {
 }
 
 /**
- * Получение всех видео из всех папок
+ * Сбор списка видео со всех зарегистрированных директорий
  */
 async function getAllVideos() {
   let allVideos = [];
@@ -77,28 +76,31 @@ async function getAllVideos() {
 }
 
 /**
- * API: Список видео с ПАГИНАЦИЕЙ и ПОИСКОМ
+ * API: Получение списка видео с пагинацией и поиском
  */
 app.get('/api/videos', async (req, res) => {
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 12;
-  const search = (req.query.search || '').toLowerCase();
+  const page = parseInt(req.query.page, 10) || 1;
+  const limit = parseInt(req.query.limit, 10) || 12;
+  const search = (req.query.q || req.query.search || '').trim().toLowerCase();
 
   let allVideos = await getAllVideos();
 
   if (search) {
-    allVideos = allVideos.filter(v => v.name.toLowerCase().includes(search));
+    allVideos = allVideos.filter(v => 
+      v.name.toLowerCase().includes(search) || 
+      v.relativePath.toLowerCase().includes(search)
+    );
   }
 
-  const totalItems = allVideos.length;
-  const totalPages = Math.ceil(totalItems / limit) || 1;
+  const total = allVideos.length;
+  const totalPages = Math.ceil(total / limit) || 1;
   const startIndex = (page - 1) * limit;
   const paginatedVideos = allVideos.slice(startIndex, startIndex + limit);
 
   res.json({
     data: paginatedVideos,
     pagination: {
-      totalItems,
+      total,
       totalPages,
       currentPage: page,
       limit
@@ -107,7 +109,7 @@ app.get('/api/videos', async (req, res) => {
 });
 
 /**
- * API: Стриминг видео по чанкам (HTTP Range)
+ * API: Стриминг видео по чанкам (HTTP Range 206)
  */
 app.get('/api/videos/:id/stream', (req, res) => {
   try {
@@ -141,7 +143,7 @@ app.get('/api/videos/:id/stream', (req, res) => {
       const file = fs.createReadStream(filePath, { start, end });
 
       res.writeHead(206, {
-        'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+        'Content-Range': `bytes \({start}-\){end}/${fileSize}`,
         'Accept-Ranges': 'bytes',
         'Content-Length': chunksize,
         'Content-Type': contentType,
@@ -160,7 +162,7 @@ app.get('/api/videos/:id/stream', (req, res) => {
   }
 });
 
-app.listen(PORT, '0.0.0.0',() => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Сервер запущен на http://localhost:${PORT}`);
   console.log(`Сканируемые папки:`, VIDEO_DIRS);
 });

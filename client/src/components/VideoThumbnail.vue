@@ -14,8 +14,26 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits(['duration-loaded'])
+
 const thumbnailDataUrl = ref(null)
 const isLoading = ref(true)
+
+
+
+ const formatDuration = (seconds) => {
+  if(!seconds || isNaN(seconds)) return ''
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = Math.floor(seconds % 60)
+
+  const pad = (num) => String(num).padStart(2, '0')
+
+  if(h > 0) {
+    return `${h}:${pad(m)}:${pad(s)}`
+  } 
+  return `${pad(m)}:${pad(s)}`
+ }
 
 const generateClientThumbnail = () => {
   const video = document.createElement('video')
@@ -23,6 +41,13 @@ const generateClientThumbnail = () => {
   video.crossOrigin = 'anonymous'
   video.muted = true
   video.preload = 'metadata'
+
+
+  video.onloadedmetadata = () => {
+    if(video.duration) {
+      emit('duration-loaded', formatDuration(video.duration))
+    }
+  }
 
   // Как только метаданные и первый кадр загружены
   video.onloadeddata = () => {
@@ -62,7 +87,6 @@ onMounted(() => {
 
 <template>
   <div class="relative w-full h-full flex items-center justify-center bg-slate-950 overflow-hidden">
-    <!-- Сгенерированное в памяти превью -->
     <img 
       v-if="thumbnailDataUrl" 
       :src="thumbnailDataUrl" 

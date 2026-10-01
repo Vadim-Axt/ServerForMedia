@@ -91,9 +91,10 @@ const goToPage = () => {
   }
   // ограничиваем диапазон
   page = Math.min(Math.max(Math.floor(page), 1), totalPages.value)
-  inputPage.value = page
-  if (page !== currentPage.value) {
+  if(page !== currentPage.value) {
     changePage(page)
+  } else {
+    inputPage.value = page
   }
 }
 
