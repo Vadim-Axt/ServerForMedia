@@ -1,5 +1,30 @@
-# Vue 3 + Vite
+# Vue client для media-server
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Клиент рассчитан на API из загруженного Express-сервера.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## Что есть
+
+- каталог видео с карточками;
+- превью — первый кадр ролика, получаемый в браузере через `<video>` + canvas;
+- отображение названия, размера, длительности и относительного пути;
+- поиск по имени файла через `GET /api/videos?page=&limit=&q=`;
+- пагинация и переход на конкретную страницу;
+- сортировка на текущей странице по имени или размеру;
+- просмотр в полноэкранном модальном окне браузерного плеера;
+- попытка восстановить и сохранить прогресс через `/api/history`;
+- просмотр двух загруженных листков через кнопку «Инструкция».
+
+## Запуск
+
+```bash
+npm install
+npm run dev
+```
+
+Vite проксирует `/api` на `http://localhost:5000`.
+
+## Важный момент по backend
+
+В текущем `videoController.js` есть опечатка: в `scanDirectory()` создаётся `stats`, а в payload используется `stat.size`. Из-за этого размер файла не попадает в JSON. Для отображения размера на карточке исправьте `stat.size` на `stats.size`.
+
+Также список видео возвращается в поле `date`; клиент поддерживает это поле и более обычное `data`.

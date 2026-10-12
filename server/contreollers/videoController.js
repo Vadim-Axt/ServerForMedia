@@ -3,8 +3,8 @@ const path = require('path');
 const db = require('../config/db')
 
 const VIDEO_DIRS = [
-    '/home/vadim/video-for-test-server',
-    '/home/vadim/Видео'
+    '/media/video1',
+    '/media/video2'
 ]
 const SUPPORtED_EXTENSIONS = new Set(['.mp4', '.webm', '.mkv', '.mov', '.avi'])
 
@@ -29,7 +29,7 @@ async function scanDirectory(dir, baseDir = dir) {
                         name: entry.name,
                         relativePath,
                         baseDirName: path.basename(baseDir),
-                        size: stat.size,
+                        size: stats.size,
                         ext
                     })
                 }
@@ -41,7 +41,7 @@ async function scanDirectory(dir, baseDir = dir) {
     return results
 }
 
-exports.getVideo = async (req, res) => {
+exports.getVideos = async (req, res) => {
     try {
         const page = parseInt(req.query.page, 10) || 1;
         const limit = parseInt(req.query.limit, 10) || 12;
@@ -55,7 +55,7 @@ exports.getVideo = async (req, res) => {
         }
 
         const customNamesRes = await db.query('SELECT video_id, custom_name FROM video_custom_names');
-        const customNamesMap = new Map(customNamesRes.rowCount.map(r => [r.video_id, r.custom_name]))
+        const customNamesMap = new Map(customNamesRes.rows.map(r => [r.video_id, r.custom_name]))
  
         allVideos = allVideos.map(v => ({
             ...v,
@@ -102,7 +102,7 @@ exports.streamVideo = (req, res) => {
       const file = fs.createReadStream(filePath, { start, end });
 
       res.writeHead(206, {
-        'Content-Range': `bytes \({start}-\){end}/${fileSize}`,
+        'Content-Range': `bytes ${start}-${end}/${fileSize}`,
         'Accept-Ranges': 'bytes',
         'Content-Length': chunksize,
         'Content-Type': 'video/mp4',

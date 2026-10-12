@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const videoController = require('../controllers/videoController');
+const videoController = require('../contreollers/videoController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.get('/', videoController.getVideos);

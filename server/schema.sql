@@ -1,5 +1,3 @@
--- db/schema.sql
-
 -- 1. Таблица пользователей
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,

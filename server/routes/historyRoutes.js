@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const historyController = require('../controllers/historyController');
+const historyController = require('../contreollers/historyController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware); // Все роуты истории защищены
