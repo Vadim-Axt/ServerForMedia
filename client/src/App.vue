@@ -4,7 +4,6 @@ import { Search, RefreshCw, BookOpen, Film, AlertCircle, SlidersHorizontal, Arro
 import VideoCard from '@/components/VideoCard.vue'
 import Pagination from '@/components/Pagination.vue'
 import VideoModal from '@/components/VideoModal.vue'
-import InstructionModal from '@/components/InstructionModal.vue'
 import { fetchVideos } from '@/services/api'
 
 const videos = ref([])
@@ -121,7 +120,6 @@ watch(limit, onLimitChange)
       </div>
       <div class="top-actions">
         <div class="server-pill"><span class="status-dot"></span> Сервер онлайн</div>
-        <button class="ghost-btn" @click="showInstructions = true"><BookOpen :size="17" /> Инструкция</button>
       </div>
     </header>
 
@@ -211,6 +209,5 @@ watch(limit, onLimitChange)
     </main>
 
     <VideoModal :video="selectedVideo" @close="selectedVideo = null" />
-    <InstructionModal v-if="showInstructions" @close="showInstructions = false" />
   </div>
 </template>

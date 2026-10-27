@@ -40,8 +40,8 @@ services:
       DATABASE_URL: "postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres_password}@postgres:5432/${DB_NAME:-mediadb}"
 
     volumes:
-      - /home/vadim/video-for-test-server:/media/video1:ro
-      - /home/vadim/Видео:/media/video2:ro
+      - "D:/Tg Media 2/video_files:/media/video1:ro"
+      - "D:/Tg Media/ChatExport_2026-08-22/video_files:/media/video2:ro"
 
     depends_on:
       postgres:
