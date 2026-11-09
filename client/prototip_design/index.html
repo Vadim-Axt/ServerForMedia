@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100516">
+  <title>Видеоархив — просмотр видео</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Видеоархив — главная">
+        <svg width="70" height="70" viewBox="0 0 116 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M24.1667 14.5H91.8333C97.1721 14.5 101.5 18.8279 101.5 24.1667V91.8333C101.5 97.1721 97.1721 101.5 91.8333 101.5H24.1667C18.8279 101.5 14.5 97.1721 14.5 91.8333V24.1667C14.5 18.8279 18.8279 14.5 24.1667 14.5Z"
+            stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#9071FF" />
+          <path
+            d="M33.8333 14.5V36.25M33.8333 36.25V58M33.8333 36.25H14.5M33.8333 58V79.75M33.8333 58H14.5M33.8333 58H82.1667M33.8333 79.75V101.5M33.8333 79.75H14.5M82.1667 58H101.5M82.1667 58V36.25M82.1667 58V79.75M82.1667 14.5V36.25M82.1667 36.25H101.5M82.1667 79.75V101.5M82.1667 79.75H101.5"
+            stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#9071FF" />
+        </svg>
+        <span class="brand-copy"><strong>Видеоархив</strong><small>Сервис для просмотра видео</small></span>
+      </a>
+
+      <div class="account-area">
+        <div class="account-links">
+          <button class="text-button" id="loginBtn">Вход</button>
+          <span class="tiny-divider">или</span>
+          <button class="text-button text-button-small" id="registerBtn">Регистрация</button>
+        </div>
+        <button class="profile-button" id="profileBtn" aria-label="Открыть профиль">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="16" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="M7 42c1.8-9.2 8-14 17-14s15.2 4.8 17 14" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ В ОДНОМ МЕСТЕ</p>
+      <h1>Видео</h1>
+      <p class="intro-subtitle">Смотри любимое. Возвращайся к важному.</p>
+    </section>
+
+    <div class="section-rule"><span></span></div>
+
+    <section class="gallery-section" aria-label="Коллекция видео">
+      <div class="gallery-heading">
+        <div>
+          <h2>Недавно добавленные</h2>
+          <p>Подборка видео из вашего архива</p>
+        </div>
+        <span class="video-count" id="videoCount">12 видео</span>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+    </section>
+
+    <footer class="pagination-area">
+      <p class="page-label">Страница: <strong id="currentPageLabel">1</strong></p>
+      <nav class="pagination" aria-label="Навигация по страницам">
+        <button class="page-arrow" id="prevPage" aria-label="Предыдущая страница" disabled>
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div class="page-numbers" id="pageNumbers"></div>
+        <button class="page-arrow" id="nextPage" aria-label="Следующая страница">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+      </nav>
+      <form class="jump-form" id="jumpForm">
+        <label for="pageInput">Быстрый переход</label>
+        <div class="jump-controls">
+          <input id="pageInput" type="number" min="1" max="8" value="1" aria-label="Номер страницы">
+          <button type="submit" aria-label="Перейти на страницу">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 11a8 8 0 1 1-2.35-5.65M20 4v7h-7" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+        <small>из 8 страниц</small>
+      </form>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const grid = document.getElementById('videoGrid');
+    const pageNumbers = document.getElementById('pageNumbers');
+    const pageInput = document.getElementById('pageInput');
+    const totalPages = 8;
+    let currentPage = 1;
+
+    const videos = Array.from({ length: 12 }, (_, i) => ({
+      title: ['Туманный лес — утро в горах', 'Путешествие по тихим местам', 'Зелёный мир за окном', 'Звуки природы и спокойствия'][i % 4],
+      duration: ['1:03:52', '48:16', '32:09', '1:18:24'][i % 4],
+      size: ['512.3 MB', '428.7 MB', '306.1 MB'][i % 3]
+    }));
+
+    function renderVideos() {
+      grid.innerHTML = '';
+      videos.forEach((video, index) => {
+        const card = document.createElement('article');
+        card.className = 'video-card';
+        card.style.setProperty('--card-index', index);
+        card.innerHTML = `
+          <button class="thumbnail" type="button" aria-label="Открыть ${video.title}">
+            <span class="duration">${video.duration}</span>
+            <span class="play-button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 6.2a1.1 1.1 0 0 1 0 1.8l-9.1 6.2c-.7.5-1.6 0-1.6-.9V5.8Z"/></svg></span>
+          </button>
+          <div class="video-info">
+            <h3>${video.title}</h3>
+            <span class="file-size">${video.size}</span>
+          </div>`;
+        card.querySelector('.thumbnail').addEventListener('click', () => showToast('Здесь будет открытие видеоплеера'));
+        grid.appendChild(card);
+      });
+      document.getElementById('videoCount').textContent = `${videos.length} видео`;
+    }
+
+    function renderPagination() {
+      pageNumbers.innerHTML = '';
+      for (let page = 1; page <= 5; page++) {
+        const actual = page + Math.floor((currentPage - 1) / 5) * 5;
+        if (actual > totalPages) break;
+        const button = document.createElement('button');
+        button.className = `page-number${actual === currentPage ? ' active' : ''}`;
+        button.textContent = actual;
+        button.setAttribute('aria-label', `Страница ${actual}`);
+        button.setAttribute('aria-current', actual === currentPage ? 'page' : 'false');
+        button.addEventListener('click', () => goToPage(actual));
+        pageNumbers.appendChild(button);
+      }
+      document.getElementById('currentPageLabel').textContent = currentPage;
+      pageInput.value = currentPage;
+      document.getElementById('prevPage').disabled = currentPage === 1;
+      document.getElementById('nextPage').disabled = currentPage === totalPages;
+    }
+
+    function goToPage(page) {
+      currentPage = Math.max(1, Math.min(totalPages, page));
+      renderPagination();
+      grid.classList.remove('page-refresh');
+      void grid.offsetWidth;
+      grid.classList.add('page-refresh');
+    }
+
+    document.getElementById('prevPage').addEventListener('click', () => goToPage(currentPage - 1));
+    document.getElementById('nextPage').addEventListener('click', () => goToPage(currentPage + 1));
+    document.getElementById('jumpForm').addEventListener('submit', event => {
+      event.preventDefault();
+      goToPage(Number(pageInput.value) || 1);
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 2600);
+    }
+    ['loginBtn', 'registerBtn', 'profileBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => showToast('Подключите форму авторизации вашего проекта'));
+    });
+
+    renderVideos();
+    renderPagination();
+  </script>
+</body>
+
+</html>

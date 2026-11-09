@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import App from './App.vue'
+import { RouterView } from 'vue-router'
+import router from './router'
 import './styles.css'
 
-createApp(App).use(createPinia()).mount('#app')
+createApp(RouterView).use(createPinia()).use(router).mount('#app')

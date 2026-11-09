@@ -38,10 +38,14 @@ services:
       PORT: 5000
       JWT_SECRET: ${JWT_SECRET:-super_secret_jwt_key_2026}
       DATABASE_URL: "postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres_password}@postgres:5432/${DB_NAME:-mediadb}"
+      NODE_ENV: development
 
     volumes:
+      - /app/node_modules
       - "D:/Tg Media 2/video_files:/media/video1:ro"
       - "D:/Tg Media/ChatExport_2026-08-22/video_files:/media/video2:ro"
+
+    command: npm run dev
 
     depends_on:
       postgres:
